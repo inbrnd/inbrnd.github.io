@@ -177,6 +177,7 @@ function diagram(id) {
 `;
   // Homepage-only entrance: normal document flow and a single wall-clock sequence.
   const ENTRANCE_CSS = `
+.connection{stroke-linecap:butt}
 .journey{height:auto;border-top:0}
 .frame{position:relative;top:auto;height:auto;grid-template-columns:1fr;grid-template-rows:auto}
 .copy,.linear,.tools{display:none}
