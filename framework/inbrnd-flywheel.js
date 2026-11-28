@@ -104,6 +104,21 @@ function diagram(id) {
       const x=point(210,-90+i*72)[0]+(mobileFramework?(i===3?34:i===1?-22:0):0);
       node.firstElementChild.setAttribute('x',x);
     });
+    // Preserve approved coordinates unless a glyph crowds the inner ring.
+    // Compute the smallest inward correction once per font/size invalidation.
+    d.nodes.forEach(node=>{
+      const text=node.firstElementChild,base=Number(text.getAttribute('x'));
+      const direction=base<340?1:-1;
+      let correction=0;
+      for(let i=0;i<text.getNumberOfChars();i++){
+        const b=text.getExtentOfChar(i);
+        for(const x of [b.x,b.x+b.width])for(const y of [b.y,b.y+b.height]){
+          const reach=Math.sqrt(Math.max(0,274.5**2-(y-340)**2));
+          correction=Math.max(correction,direction===1?340-reach-x:x-340-reach);
+        }
+      }
+      if(correction>0)text.setAttribute('x',base+direction*Math.min(80,Math.ceil(correction*2)/2));
+    });
     const bounds=d.nodes.map(n=>n.firstElementChild.getBBox());
     const gap=14, halfStroke=parseFloat(getComputedStyle(d.paths[0]).strokeWidth)/2;
     const distance=(p,b)=>Math.hypot(Math.max(b.x-p[0],0,p[0]-b.x-b.width),Math.max(b.y-p[1],0,p[1]-b.y-b.height));
@@ -173,6 +188,16 @@ function diagram(id) {
     With the existing font metrics this leaves 24–32px of visible breathing room. */
  :host([data-framework-page]) .caption-space{height:auto;min-height:60px;padding-top:22px}
  :host([data-framework-page]) .payoff{position:relative;inset:auto}
+}
+`;
+  // Intermediate containers need the same real caption flow as phones.
+  const RESPONSIVE_CSS = `
+@container (min-width:600.01px) and (max-width:900px){
+ :host([data-framework-page]) .caption-space{height:auto;min-height:60px;padding-top:22px}
+ :host([data-framework-page]) .payoff{position:relative;inset:auto}
+}
+@media(min-width:1024px) and (max-height:640px){
+ :host([animation=entrance]) .caption-space{margin-top:0}
 }
 `;
   // Homepage-only entrance: normal document flow and a single wall-clock sequence.
@@ -300,7 +325,7 @@ function diagram(id) {
       }
 
       const frameworkStyle=document.createElement('style');
-      frameworkStyle.textContent=FRAMEWORK_MOBILE_CSS;r.append(frameworkStyle);
+      frameworkStyle.textContent=FRAMEWORK_MOBILE_CSS+RESPONSIVE_CSS;r.append(frameworkStyle);
       this.mainDiagram=bindDiagram(r.querySelector('.main-diagram'));this.staticDiagram=bindDiagram(r.querySelector('.static-diagram'));
       if(this.entranceEnabled)this.setupEntrance();
       this.queue();
@@ -336,7 +361,9 @@ function diagram(id) {
         if(this.motion.matches)this.finishEntrance();
         return;
       }
-      const available=innerHeight-this.offset;
+      // Match the CSS small-viewport frame: mobile browser chrome must not
+      // flip the reading fallback while the scroll clock keeps its svh size.
+      const available=parseFloat(getComputedStyle(this.frame).height)||innerHeight-this.offset;
       // At short/zoomed sizes an unpinned complete framework is more readable.
       const compact=available<=480||(this.clientWidth<=900&&available<680);
       const stable=this.motion.matches||this.userStatic||compact;
