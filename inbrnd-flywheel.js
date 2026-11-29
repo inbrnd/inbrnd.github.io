@@ -209,14 +209,11 @@ function diagram(id) {
 .visual-wrap{grid-column:1;grid-row:1;width:100%;align-self:center}
 /* Desktop homepage preview only; retain the existing animation and text sizing. */
 @media(min-width:1024px){
- :host{margin-bottom:0}
- :host([content-mode=diagram]) .diagram{width:min(93%,calc((100svh - var(--header-offset) - 125px)*.93),calc(100svh - 251px));max-width:837px}
- .frame{padding-top:0;padding-bottom:0}
- .caption-space{height:36px;padding-top:6px;margin-top:-10px}
- .payoff{top:6px;max-width:680px}
-}
-@media(min-width:1024px) and (min-height:1000px){
- :host([content-mode=diagram]) .diagram{width:min(93%,calc((100svh - var(--header-offset) - 125px)*.93))}
+ :host{margin-bottom:-16px}
+ :host([content-mode=diagram]) .diagram{width:min(93%,calc((100svh - var(--header-offset) - 125px)*.93));max-width:837px}
+ .frame{padding-bottom:0}
+ .caption-space{height:66px;padding-top:6px;margin-top:-10px}
+ .payoff{top:6px}
 }
 .entrance-pending .node,.entrance-pending .connection,.entrance-pending .arrowhead,
 .entrance-pending .rose-segment,.entrance-pending .authority,.entrance-pending .momentum,
