@@ -364,8 +364,10 @@ function diagram(id) {
       // Match the CSS small-viewport frame: mobile browser chrome must not
       // flip the reading fallback while the scroll clock keeps its svh size.
       const available=parseFloat(getComputedStyle(this.frame).height)||innerHeight-this.offset;
-      // At short/zoomed sizes an unpinned complete framework is more readable.
-      const compact=available<=480||(this.clientWidth<=900&&available<680);
+      // Diagram-only Framework fits shorter in-app browsers; teaching layouts
+      // still need room for lessons. Keep the very-short-screen fallback.
+      const frameworkDiagram=this.hasAttribute('data-framework-page');
+      const compact=available<=480||(!frameworkDiagram&&this.clientWidth<=900&&available<680);
       const stable=this.motion.matches||this.userStatic||compact;
       this.toggleAttribute('data-static',stable);this.toggleAttribute('data-compact',compact);
       this.linear.hidden=!stable;this.journey.hidden=stable;
